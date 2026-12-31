@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missions secretes de Cap d’Any</title>
+<meta name="claude:search" content="Joc de missions secretes per a una festa de Cap d’Any. Cada jugador escriu el seu codi i veu la seva missió. Dues rondes, abans i després de mitjanit.">
+<style>
+:root{box-sizing:border-box;--bg:#fbf6ea;--fg:#1d1b2e;--card:#fff;--ac:#8a5a00;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15132a;--fg:#f4f0e6;--card:#232042;--ac:#f2c45a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15132a;--fg:#f4f0e6;--card:#232042;--ac:#f2c45a}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:1.5rem 1rem;text-align:center}
+h1{color:var(--ac);line-height:1.2}
+input,button{width:100%;font:inherit;padding:.8rem;border-radius:.7rem;border:2px solid var(--ac);margin-top:.7rem}
+input{background:var(--card);color:var(--fg);text-align:center;font-size:1.8rem}
+button{background:var(--ac);color:var(--bg);font-weight:700}
+#res{background:var(--card);border-radius:1rem;padding:1.2rem;margin-top:1rem}
+#res[hidden]{display:none}
+details{text-align:left;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>🥂 Missions secretes</h1>
+<p>Escriu el teu codi. Que ningú miri la pantalla!</p>
+<input id="codi" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Codi">
+<button id="veure">Veure la missió</button>
+<div id="res" hidden aria-live="polite"><strong id="ronda"></strong><p id="text"></p><button id="amaga">Amaga-la</button></div>
+<details><summary>Normes</summary>
+<p>Compleix la missió sense que es noti.</p>
+<p><strong>Ronda 1:</strong> fins a les 23:45.<br>Pausa pel raïm.<br><strong>Ronda 2:</strong> a partir de les 00:05.</p>
+<p><strong>Puntuació</strong></p>
+<p>Si enxampes algú, digues quina missió té (2 intents per ronda).<br><strong>Complir-la sense que et descobreixin:</strong> +2.<br><strong>Encertar:</strong> +1, i l’altre no puntua.<br><strong>Fallar:</strong> −1.</p>
+</details>
+</main>
+<script>
+const M=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("eyIxMDI3IjogIkZlcyBxdWUgMyBwZXJzb25lcyBldCBkaWd1aW4gcXVpbiBkaWEgZGUgbGEgc2V0bWFuYSBzZXLDoCBkZW3DoCBwYXNzYXQgbyBxdWluIGRpYSDDqXMgZWwgc2V1IGFuaXZlcnNhcmkuIiwgIjExNDMiOiAiQWNvbnNlZ3VlaXggcXVlIGFsZ8O6IHTigJlleHBsaXF1aSBlbCBtaWxsb3IgcmVnYWwgcXVlIGhhIHJlYnV0LiIsICIxMjE5IjogIkFjb25zZWd1ZWl4IHF1ZSAyIHBlcnNvbmVzIGV0IGRpZ3VpbiBxdWluIHBsYXQgZWxzIGhhIGFncmFkYXQgbcOpcy4iLCAiMTM2OCI6ICJGZXMgcXVlIGFsZ8O6IGV0IGRlaXhpIGxhIHNldmEgY2FkaXJhIHVuYSBlc3RvbmEuIiwgIjE0MDIiOiAiUG9ydGEgdW4gdG92YWxsw7MgYSBs4oCZZXNwYXRsbGEgZHVyYW50IDUgbWludXRzLiIsICIxNTU2IjogIkZlcyBxdWUgYWxnw7ogdGFyYWzCt2xlZ2kgbyBjYW50aSB1bmEgY2Fuw6fDsyBk4oCZdW4gYW51bmNpIG8gZOKAmXVuYSBzw6hyaWUuIiwgIjE2MzQiOiAiRGlndWVzIMKrcXVpbmEgYm9uYSBwaW50YcK7IDMgdmVnYWRlcy4iLCAiMTc4MSI6ICJBY29uc2VndWVpeCBxdWUgYWxnw7ogZXQgcGFzc2kgZWwgcGEsIGxhIHNhbCBvIHVuYSBzYWZhdGEgMiB2ZWdhZGVzLiIsICIxODI1IjogIkZlcyB1bmEgZm90byBhIDMgcGVyc29uZXMgZmVudCBjYXJhIGRlIHNvcnByZXNhLiIsICIxOTA3IjogIkNvbGEgbGEgcGFyYXVsYSDCq2dpcmFmYcK7IGVuIDIgY29udmVyc2VzLiIsICIxMDcyIjogIkZlcyBxdWUgYWxnw7ogdOKAmWV4cGxpcXVpIGNvbSBlcmEgZWwgQ2FwIGTigJlBbnkgcXVhbiBlcmEgcGV0aXQuIiwgIjEyOTAiOiAiUGljYSBs4oCZdWxsZXQgYSBhbGfDuiBmaW5zIHF1ZSAyIHBlcnNvbmVzIHRl4oCZbCB0b3JuaW4uIiwgIjE0NzUiOiAiQWNvbnNlZ3VlaXggcXVlIDMgcGVyc29uZXMgZXQgeG9xdWluIGVsIHB1bnkuIiwgIjE3MTMiOiAiRmVzIHF1ZSBhbGfDuiBldCBtaXJpIHVuYSBkYWRhIG8gdW5hIGZvdG8gYWwgc2V1IG3DsmJpbC4iLCAiMTk1OCI6ICJDb21lbsOnYSA0IGZyYXNlcyBhbWIgwqtMYSB2ZXJpdGF0IMOpcyBxdWXigKbCuy4iLCAiMTUwMCI6ICJBY29uc2VndWVpeCBxdWUgMyBwZXJzb25lcyBldCBmYWNpbiBlbCBwb2x6ZSBhbXVudC4iLCAiMTYwMCI6ICJGZXMgcXVlIDIgcGVyc29uZXMgZXQgZGlndWluIHF1aW4gw6lzIGVsIHNldSBhbmltYWwgcHJlZmVyaXQuIiwgIjIwNjQiOiAiQWNvbnNlZ3VlaXggcXVlIDIgcGVyc29uZXMgZXQgZGlndWluIG9uIHZvbGRyaWVuIHZpYXRqYXIgYXF1ZXN0IGFueS4iLCAiMjEzOCI6ICJGZXMgcXVlIGFsZ8O6IGZhY2kgdW5zIHBhc3NvcyBkZSBiYWxsIGFtYiB0dS4iLCAiMjI1MSI6ICJEaWd1ZXMgwqthcXVlc3QgYW55IGphIGhl4oCmwrsgZXhwbGljYW50IGFsZ3VuYSBjb3NhLCAzIHZlZ2FkZXMuIiwgIjIzMDciOiAiRmVzIHF1ZSBhbGfDuiBpbWl0aSBlbCBzbyBk4oCZdW4gYW5pbWFsLiIsICIyNDgzIjogIlByb3Bvc2EgYnJpbmRhciBwZXIgdW5hIGNvc2Egcmlkw61jdWxhIGkgcXVlIDIgcGVyc29uZXMgYnJpbmRpbiBhbWIgdHUuIiwgIjI1MTkiOiAiQWNvbnNlZ3VlaXggcXVlIGFsZ8O6IGV0IGRlaXhpIGVsIGplcnNlaSwgbGEgamFxdWV0YSBvIHVuIGNvbXBsZW1lbnQuIiwgIjI2NzUiOiAiT3JnYW5pdHphIHVuYSBmb3RvIGFtYiA0IHBlcnNvbmVzIGZlbnQgZWwgbWF0ZWl4IGdlc3QuIiwgIjI3NDYiOiAiRmVzIHF1ZSBhbGfDuiBkaWd1aSBsYSBwYXJhdWxhIMKrbXVudGFueWHCuy4iLCAiMjg5MiI6ICJGZXMgY3JldXJlIGEgYWxnw7ogcXVlIHNhcHMgZmVyIHVuYSBjb3NhIHF1ZSBubyBzYXBzIGZlci4iLCAiMjkzMCI6ICJGZXMgdW5hIG92YWNpw7MgYSBhbGfDuiBpIGFjb25zZWd1ZWl4IHF1ZSB1bmEgYWx0cmEgcGVyc29uYSBz4oCZaGkgYWZlZ2VpeGkuIiwgIjIxNzYiOiAiRmVzIHF1ZSBhbGfDuiB04oCZZXhwbGlxdWkgdW5hIGZvdG8gYW50aWdhIG8gdW4gcmVjb3JkIGTigJl1biB2aWF0Z2UuIiwgIjIzNjQiOiAiQWNvbnNlZ3VlaXggcXVlIGFsZ8O6IGV0IHZhZ2kgYSBidXNjYXIgdW4gdHJvcyBkZSB0b3Jyw7MgbyB1bmEgYWx0cmEgY29zYSBkb2zDp2EuIiwgIjI0MjgiOiAiRGlndWVzIMKrY2FwwrsgYSBhbGfDuiAzIHZlZ2FkZXMuIiwgIjI1OTciOiAiRmVzIHF1ZSBhbGfDuiB04oCZZW5zZW55aSBhIGZlciB1bmEgY29zYSBhbWIgbGVzIG1hbnMuIiwgIjI4MTMiOiAiQWNvbnNlZ3VlaXggcXVlIGFsZ8O6IGRpZ3VpIHF1ZSBsaSBhZ3JhZGEgYWxndW5hIGNvc2EgcXVlIHBvcnRlcy4iLCAiMjUwMCI6ICJBY29uc2VndWVpeCBxdWUgMyBwZXJzb25lcyBldCBmYWNpbiB1bmEgYWJyYcOnYWRhLiIsICIyNjAwIjogIkZlcyB1bmEgZm90byBhbWIgYWxnw7ogdHJhaWVudCB0b3RzIGRvcyBsYSBsbGVuZ3VhLiJ9"),c=>c.charCodeAt(0))));
+const $=id=>document.getElementById(id);
+function mostra(){
+const c=$("codi").value.trim();
+$("ronda").textContent=M[c]?"Ronda "+c[0]:"";
+$("text").textContent=M[c]||"Aquest codi no existeix. Torna-ho a provar.";
+$("res").hidden=false;
+}
+$("veure").onclick=mostra;
+$("codi").onkeydown=e=>{if(e.key==="Enter")mostra()};
+$("codi").oninput=()=>{$("res").hidden=true};
+$("amaga").onclick=()=>{$("res").hidden=true;$("codi").value=""};
+</script>
+</body>
+</html>
